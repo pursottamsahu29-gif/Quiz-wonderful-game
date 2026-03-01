@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>5000 GK Mega Quiz - Ads Edition</title>
+    
+    <!-- TAILWIND CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- ADSTERRA BANNER ADS SCRIPT (PROVIDED BY USER) -->
+    <script type="text/javascript">
+        atOptions = {
+            'key' : 'f352eb309ce634c65251d317da72c03b',
+            'format' : 'iframe',
+            'height' : 250,
+            'width' : 300,
+            'params' : {}
+        };
+    </script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: radial-gradient(circle at top, #111827, #000000);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            color: white;
+            overflow-x: hidden;
+        }
+
+        /* YELLOW BANNER STYLE */
+        .yellow-ad-container {
+            border: 2px solid #eab308;
+            background: rgba(234, 179, 8, 0.05);
+            box-shadow: 0 0 15px rgba(234, 179, 8, 0.3);
+            border-radius: 12px;
+            padding: 10px;
+            margin: 15px 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            max-width: 320px;
+            width: 100%;
+        }
+
+        .ad-label {
+            color: #eab308;
+            font-size: 10px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+
+        .quiz-glass {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+            width: 100%;
+            max-width: 500px;
+        }
+
+        .option-btn {
+            background: rgba(255, 255, 255, 0.05);
+            transition: all 0.2s;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background: rgba(234, 179, 8, 0.2);
+            border-color: #eab308;
+            transform: scale(1.02);
+        }
+
+        .correct { background: #15803d !important; border-color: #22c55e !important; }
+        .wrong { background: #991b1b !important; border-color: #ef4444 !important; }
+
+        .progress-bar-fill {
+            transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- TOP AD CONTAINER (Yellow Theme) -->
+    <div class="yellow-ad-container">
+        <div class="ad-label">Special Offer / Ad</div>
+        <div id="ad-top">
+            <!-- Adsterra script will load here -->
+            <script type="text/javascript" src="https://www.highperformanceformat.com/f352eb309ce634c65251d317da72c03b/invoke.js"></script>
+        </div>
+    </div>
+
+    <!-- MAIN QUIZ AREA -->
+    <div id="game-container" class="quiz-glass rounded-3xl p-6 md:p-8">
+        <div class="flex justify-between items-center mb-6">
+            <div class="text-left">
+                <p id="q-counter" class="text-yellow-500 font-bold text-xs uppercase tracking-tighter">Question 1/5000</p>
+                <h2 id="score" class="text-3xl font-black">0</h2>
+            </div>
+            <div class="bg-yellow-500/10 text-yellow-500 px-3 py-1 rounded-lg text-[10px] font-bold">GK CHALLENGE</div>
+        </div>
+
+        <div id="quiz-body">
+            <h3 id="question-text" class="text-lg md:text-xl font-bold mb-8 leading-snug min-h-[60px]">
+                Taiyyar ho jaiye...
+            </h3>
+
+            <div id="options-grid" class="grid gap-3 mb-8">
+                <!-- Options injected by JS -->
+            </div>
+
+            <button id="next-btn" onclick="nextQuestion()" disabled class="w-full bg-white text-black font-black py-4 rounded-2xl shadow-lg hover:bg-gray-200 disabled:opacity-20 transition-all active:scale-95">
+                अगला सवाल (NEXT) ➔
+            </button>
+        </div>
+
+        <!-- Journey Progress -->
+        <div class="mt-8">
+            <div class="flex justify-between text-[10px] text-gray-500 mb-1 font-bold uppercase">
+                <span>Total Journey</span>
+                <span id="prog-text">0%</span>
+            </div>
+            <div class="w-full bg-white/5 h-1.5 rounded-full overflow-hidden">
+                <div id="progress-bar" class="progress-bar-fill h-full bg-yellow-500 w-0"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- BOTTOM AD CONTAINER (Yellow Theme) -->
+    <div class="yellow-ad-container mt-6">
+        <div class="ad-label">Sponsored Content</div>
+        <div id="ad-bottom">
+            <!-- Re-using Adsterra script for bottom placement -->
+            <script type="text/javascript" src="https://www.highperformanceformat.com/f352eb309ce634c65251d317da72c03b/invoke.js"></script>
+        </div>
+    </div>
+
+    <script>
+        // --- DATA & GENERATOR ---
+        const TOTAL = 5000;
+        let questions = [];
+        let index = 0;
+        let score = 0;
+
+        function shuffle(a) { return [...a].sort(() => Math.random() - 0.5); }
+
+        function generate() {
+            let pool = [];
+            // Addition
+            for(let i=0; i<2000; i++) {
+                let a = Math.floor(Math.random()*99), b = Math.floor(Math.random()*99);
+                let ans = a + b;
+                pool.push({ q: `${a} + ${b} kitna hota hai?`, opts: shuffle([ans, ans+5, ans-3, ans+10]), c: ans });
+            }
+            // Squares
+            while(pool.length < TOTAL) {
+                let n = Math.floor(Math.random()*100) + 2;
+                let ans = n * n;
+                pool.push({ q: `${n} ka varg (Square) kya hoga?`, opts: shuffle([ans, ans+n, ans-n, ans+1]), c: ans });
+            }
+            return shuffle(pool);
+        }
+
+        // --- CORE GAME ENGINE ---
+        function load() {
+            const q = questions[index];
+            document.getElementById('next-btn').disabled = true;
+            document.getElementById('q-counter').innerText = `Question ${index + 1}/${TOTAL}`;
+            document.getElementById('question-text').innerText = q.q;
+            
+            const grid = document.getElementById('options-grid');
+            grid.innerHTML = '';
+
+            q.opts.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = "option-btn w-full text-left p-4 rounded-xl font-semibold text-sm";
+                btn.innerText = opt;
+                btn.onclick = () => validate(opt, btn);
+                grid.appendChild(btn);
+            });
+
+            // Update Progress
+            const p = (index / TOTAL) * 100;
+            document.getElementById('progress-bar').style.width = p + '%';
+            document.getElementById('prog-text').innerText = Math.floor(p) + '%';
+        }
+
+        function validate(choice, el) {
+            const q = questions[index];
+            const btns = document.querySelectorAll('.option-btn');
+            btns.forEach(b => b.disabled = true);
+
+            if (choice == q.c) {
+                el.classList.add('correct');
+                score += 10;
+            } else {
+                el.classList.add('wrong');
+                btns.forEach(b => { if(b.innerText == q.c) b.classList.add('correct'); });
+            }
+
+            document.getElementById('score').innerText = score;
+            document.getElementById('next-btn').disabled = false;
+        }
+
+        function nextQuestion() {
+            index++;
+            if (index < TOTAL) load();
+            else alert("Mission Complete! Score: " + score);
+        }
+
+        window.onload = () => {
+            questions = generate();
+            load();
+        };
+    </script>
+</body>
+</html>
+
